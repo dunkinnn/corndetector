@@ -46,9 +46,7 @@ class _RootTabScreenState extends State<RootTabScreen> {
         index: _index,
         children: [
           HomeScreen(onScan: () => _onTabSelected(AppTab.scan)),
-          ScanScreen(
-            onRegisterLeaveGuard: (guard) => _scanLeaveGuard = guard,
-          ),
+          ScanScreen(onRegisterLeaveGuard: (guard) => _scanLeaveGuard = guard),
           const ProfileScreen(),
         ],
       ),
