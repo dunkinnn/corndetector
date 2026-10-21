@@ -6,6 +6,8 @@ import '../models/deficiency_reference.dart';
 class ReferenceDataService {
   const ReferenceDataService();
 
+  // Needs network; an empty result means the seed rows in schema.sql were
+  // never inserted, which makes a scan fail with a referenceData stage error.
   Future<List<DeficiencyReference>> getAll() async {
     final rows = await supabase
         .from('deficiency_reference')

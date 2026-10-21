@@ -1,3 +1,4 @@
+// Models for a saved scan: the photo, its detections and their boxes.
 // A detection's location on the photo, as fractions (0.0-1.0) of the
 // image so it's independent of display size. Absent for scans saved before
 // this existed, or if the model didn't localize a given detection.
@@ -14,6 +15,8 @@ class DetectionBox {
   final double width;
   final double height;
 
+  // Returns null when any coordinate column is missing, which is how an
+  // older scan saved before boxes existed shows no box.
   static DetectionBox? fromMap(Map<String, dynamic> map) {
     final left = map['box_left'] as num?;
     final top = map['box_top'] as num?;
@@ -64,6 +67,8 @@ class Detection {
 
   bool get isHealthy => label == 'Healthy';
 
+  // Throws if a scan_detections row is missing a column; the guidance
+  // columns are copied from deficiency_reference when the scan is saved.
   factory Detection.fromMap(Map<String, dynamic> map) {
     return Detection(
       label: map['label'] as String,
@@ -113,12 +118,15 @@ class ScanResult {
   // Highest-confidence non-healthy detection, or the first detection if the
   // whole scan is healthy. Used wherever only one representative result
   // fits, e.g. the Home screen's Latest Detection card.
+  // Throws on a scan with no detections, which ScanService refuses to save.
   Detection get primaryDetection {
     final deficient = detections.where((d) => !d.isHealthy).toList()
       ..sort((a, b) => b.confidence.compareTo(a.confidence));
     return deficient.isNotEmpty ? deficient.first : detections.first;
   }
 
+  // Expects the joined query in ScanService.getHistory; without the join
+  // scan_detections is absent and the scan reads as having no detections.
   factory ScanResult.fromMap(Map<String, dynamic> map) {
     final rawDetections = (map['scan_detections'] as List<dynamic>? ?? [])
         .cast<Map<String, dynamic>>();

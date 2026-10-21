@@ -1,3 +1,4 @@
+// Settings-style grouped list, shared by Home, Profile and Settings.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';
@@ -6,6 +7,8 @@ import '../core/colors.dart';
 class ListGroup extends StatelessWidget {
   const ListGroup({super.key, required this.children});
 
+  // Usually ListRow widgets; dividers are added between them here, so a
+  // caller never adds its own.
   final List<Widget> children;
 
   @override
@@ -44,8 +47,14 @@ class ListRow extends StatelessWidget {
 
   final IconData icon;
   final String title;
+
+  // Optional second line under the title.
   final String? subtitle;
+
+  // Replaces the chevron, for example a switch or a count badge.
   final Widget? trailing;
+
+  // Null makes the row non-tappable and hides the chevron.
   final VoidCallback? onTap;
 
   // Icon and title color, e.g. errorRed for Sign out.

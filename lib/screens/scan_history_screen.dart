@@ -1,3 +1,5 @@
+// Scan history list, and the result screen for one scan: photo with boxes,
+// what we see, and what to apply.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
@@ -65,6 +67,8 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                     ),
                   );
                 }
+                // A failed load lands here too, since the error is not
+                // read: the screen then shows the empty state.
                 final scans = snapshot.data ?? [];
                 if (scans.isEmpty) {
                   return const EmptyState(

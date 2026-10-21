@@ -1,3 +1,4 @@
+// Reference guide of deficiency symptoms, read from deficiency_reference.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';
@@ -58,6 +59,8 @@ class _NutrientGuideScreenState extends State<NutrientGuideScreen> {
           }
 
           if (!_isDataLoaded && snapshot.hasData) {
+            // A failed load lands here too, since the error is not read:
+            // the list then shows as empty.
             _allEntries = snapshot.data ?? [];
             _isDataLoaded = true;
           }

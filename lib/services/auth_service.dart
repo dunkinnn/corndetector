@@ -9,6 +9,8 @@ class AuthService {
 
   bool get isSignedIn => supabase.auth.currentSession != null;
 
+  // Throws AuthException on wrong credentials or an unconfirmed email; the
+  // login screen catches it and shows e.message in its error banner.
   Future<void> signIn({required String email, required String password}) {
     return supabase.auth.signInWithPassword(email: email, password: password);
   }
@@ -28,6 +30,8 @@ class AuthService {
     return response.session != null;
   }
 
+  // Supabase does not say whether the email exists, so the forgot-password
+  // screen shows the same confirmation either way.
   Future<void> sendPasswordResetEmail(String email) {
     return supabase.auth.resetPasswordForEmail(email);
   }
@@ -42,8 +46,11 @@ class AuthService {
     required String currentPassword,
     required String newPassword,
   }) async {
+    // No session means the caller reached this screen without signing in.
     final email = supabase.auth.currentUser?.email;
     if (email == null) throw StateError('No signed-in user.');
+    // Throws AuthException when the current password is wrong, which the
+    // change-password screen shows under that field.
     await supabase.auth.signInWithPassword(
       email: email,
       password: currentPassword,

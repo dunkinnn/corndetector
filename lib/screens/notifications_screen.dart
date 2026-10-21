@@ -1,3 +1,5 @@
+// Same deficient detections as the alerts screen, opened from the bell in
+// the top bar.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';
@@ -72,6 +74,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     ),
                   );
                 }
+                // A failed load lands here too, since the error is not
+                // read: the screen then shows the empty state.
                 final items = snapshot.data ?? [];
                 if (items.isEmpty) {
                   return const EmptyState(

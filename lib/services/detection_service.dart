@@ -12,7 +12,8 @@ import '../models/deficiency_reference.dart';
 import '../models/scan_result.dart';
 import 'reference_data_service.dart';
 
-// Thrown when YOLO finds no corn leaf in the photo.
+// Thrown when YOLO finds no corn leaf in the photo; the scan screen turns
+// this into a retake message rather than an error.
 class NoLeafDetectedException implements Exception {
   const NoLeafDetectedException();
 }
@@ -20,6 +21,8 @@ class NoLeafDetectedException implements Exception {
 // Which step of the scan failed, so the UI can say something accurate.
 enum DetectionStage { loadModels, referenceData, inference }
 
+// Every real failure in detect() is wrapped in this, so the scan screen can
+// name the step that broke instead of blaming the network for everything.
 class DetectionFailure implements Exception {
   const DetectionFailure(this.stage, this.cause);
 
@@ -55,6 +58,8 @@ class DetectionService {
     }
     final (yolo, classifier) = models;
 
+    // Symptom and fertilizer text comes from Supabase, so this step is the
+    // one that needs network; everything else runs on the device.
     final List<DeficiencyReference> references;
     try {
       references = await const ReferenceDataService().getAll();
@@ -63,6 +68,8 @@ class DetectionService {
     }
     final byLabel = {for (final r in references) r.label: r};
 
+    // Inference runs in a background isolate so the UI keeps animating; a
+    // failure here is usually a model file that does not match the code.
     final List<_Leaf> leaves;
     try {
       leaves = await Isolate.run(
@@ -71,10 +78,13 @@ class DetectionService {
     } catch (e) {
       throw DetectionFailure(DetectionStage.inference, e);
     }
+    // Printed on every scan, so the raw scores can be checked in the console.
     debugPrint('[Detection] ${leaves.length} leaf/leaves: '
         '${leaves.map((l) => '${l.label} ${(l.confidence * 100).toStringAsFixed(1)}%').join(', ')}');
     if (leaves.isEmpty) throw const NoLeafDetectedException();
 
+    // A label with no reference row would save a scan with empty guidance,
+    // so fail loudly and name the labels instead.
     final missing = {
       for (final l in leaves)
         if (!byLabel.containsKey(l.label)) l.label,
@@ -103,6 +113,8 @@ class DetectionService {
     ];
   }
 
+  // Reads both .tflite files from assets; throws when a file is missing
+  // from assets/models or not listed in pubspec.yaml.
   static Future<(Uint8List, Uint8List)> _loadModelBytes() async {
     Future<Uint8List> read(String asset) async =>
         (await rootBundle.load(asset)).buffer.asUint8List();
@@ -127,7 +139,11 @@ const _classLabels = [
   'Potassium Deficiency',
 ];
 
+// Minimum YOLO score for a box to count as a leaf; below this the photo is
+// treated as having no leaf at all.
 const double _leafConfThreshold = 0.45;
+
+// Overlap above which two boxes are taken to be the same leaf.
 const double _nmsIou = 0.45;
 
 // Boxes this much inside a kept box are the same leaf seen twice.
@@ -136,13 +152,21 @@ const double _nmsContainment = 0.7;
 // Softmax temperature for the classifier, fitted on the validation set with
 // docs/calibration.md. Above 1.0 it softens the near-100% scores; 1.0 is raw.
 const double _temperature = 1.0;
+// Photos are shrunk to this longest side first, to keep decoding and
+// inference within a phone's memory.
 const int _maxSide = 1280;
+
+// EfficientNet-B0 input size, which the crop is padded to.
 const int _classifierSize = 224;
 
 // Full pipeline, run off the UI thread: decode, detect, crop, classify.
 List<_Leaf> _analyze(String path, Uint8List yoloBytes, Uint8List clsBytes) {
+  // A null result means the file is not a readable image, for example a
+  // capture that was interrupted before it finished writing.
   var photo = img.decodeImage(File(path).readAsBytesSync());
   if (photo == null) throw const FormatException('Unreadable image.');
+  // Applies the EXIF rotation, without which a sideways photo is analyzed
+  // sideways and the boxes land in the wrong place.
   photo = img.bakeOrientation(photo).convert(numChannels: 3);
   if (max(photo.width, photo.height) > _maxSide) {
     photo = photo.width >= photo.height
@@ -158,6 +182,7 @@ List<_Leaf> _analyze(String path, Uint8List yoloBytes, Uint8List clsBytes) {
       for (final b in boxes) _classify(classifier, photo, b),
     ];
   } finally {
+    // Both interpreters hold native memory, so close them even on failure.
     yolo.close();
     classifier.close();
   }
@@ -189,7 +214,8 @@ List<Rectangle<double>> _detectLeaves(Interpreter yolo, img.Image photo) {
     input[i++] = p.b / 255;
   }
 
-  // Output is [1, 4 + classes, anchors] (or transposed); rows are cx, cy, w, h, scores.
+  // Output is [1, 4 + classes, anchors] (or transposed); rows are cx, cy,
+  // w, h, scores. Re-export the model if this shape ever changes.
   final shape = yolo.getOutputTensor(0).shape;
   final channelsFirst = shape[1] < shape[2];
   final channels = channelsFirst ? shape[1] : shape[2];
@@ -206,6 +232,8 @@ List<Rectangle<double>> _detectLeaves(Interpreter yolo, img.Image photo) {
   }
   final coordScale = maxCoord <= 1.5 ? size.toDouble() : 1.0;
 
+  // Every anchor the model scored; those under the threshold, and boxes
+  // smaller than 8 pixels, are dropped before non-maximum suppression.
   final candidates = <(double, Rectangle<double>)>[];
   for (var a = 0; a < anchors; a++) {
     var score = 0.0;
@@ -213,6 +241,7 @@ List<Rectangle<double>> _detectLeaves(Interpreter yolo, img.Image photo) {
       score = max(score, at(c, a));
     }
     if (score < _leafConfThreshold) continue;
+    // Undo the letterbox padding and scale, back to photo pixels.
     final cx = (at(0, a) * coordScale - padX) / scale;
     final cy = (at(1, a) * coordScale - padY) / scale;
     final bw = at(2, a) * coordScale / scale;
@@ -249,6 +278,7 @@ double _containment(Rectangle<double> a, Rectangle<double> b) {
   return smaller == 0 ? 0 : inter.width * inter.height / smaller;
 }
 
+// Standard intersection over union, the usual overlap measure for boxes.
 double _iou(Rectangle<double> a, Rectangle<double> b) {
   final inter = a.intersection(b);
   if (inter == null) return 0;
@@ -276,6 +306,8 @@ _Leaf _classify(Interpreter classifier, img.Image photo, Rectangle<double> box) 
     width: max(1, box.width.floor()),
     height: max(1, box.height.floor()),
   );
+  // Padded, never stretched, so the leaf keeps the shape the model saw
+  // during training.
   final leaf = _padToSquare(crop, _classifierSize);
 
   // The Keras model normalizes internally, so pixels stay in the 0-255 range.
@@ -306,7 +338,8 @@ _Leaf _classify(Interpreter classifier, img.Image photo, Rectangle<double> box) 
   );
 }
 
-// Matches the notebook's preprocess_leaf: keep aspect ratio, pad with the median edge color.
+// Matches the notebook's preprocess_leaf: keep aspect ratio, pad with the
+// median edge color. Changing this stops the app agreeing with the notebook.
 img.Image _padToSquare(img.Image crop, int size) {
   final scale = min(size / crop.width, size / crop.height);
   final w = max(1, (crop.width * scale).round());
@@ -318,6 +351,7 @@ img.Image _padToSquare(img.Image crop, int size) {
     interpolation: img.Interpolation.cubic,
   );
 
+  // Pixels around the crop's border, whose median becomes the pad color.
   final r = <num>[], g = <num>[], b = <num>[];
   void addEdge(int x, int y) {
     final p = crop.getPixel(x, y);

@@ -14,8 +14,13 @@ class PrimaryButton extends StatelessWidget {
   });
 
   final String label;
+
+  // Null disables the button, which is how a form blocks an invalid submit.
   final VoidCallback? onPressed;
+
+  // Shows a spinner and ignores taps while a save or sign-in is running.
   final bool isLoading;
+
   final Color color;
   final Color textColor;
 

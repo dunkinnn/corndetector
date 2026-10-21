@@ -17,6 +17,8 @@ class ScanService {
   // Bumped after every save so screens showing history can reload.
   static final ValueNotifier<int> changes = ValueNotifier(0);
 
+  // Saves one scan and its detections, uploading the photo first. Any
+  // failure here throws and the scan screen shows a save error.
   Future<ScanResult> saveScan({
     required List<Detection> detections,
     File? photo,
@@ -27,6 +29,7 @@ class ScanService {
       throw ArgumentError('A scan needs at least one detection.');
     }
 
+    // Upload first: a failed upload must not leave a scan row with no photo.
     String? imagePath;
     if (photo != null) {
       imagePath = '$userId/${DateTime.now().microsecondsSinceEpoch}.jpg';
@@ -40,6 +43,8 @@ class ScanService {
         .single();
     final scanId = scanRow['id'] as String;
 
+    // One row per detected leaf; a failure here leaves the scan row with no
+    // detections, which breaks primaryDetection when it is read back.
     final detectionRows = await supabase
         .from('scan_detections')
         .insert([
@@ -56,6 +61,8 @@ class ScanService {
     return ScanResult.fromMap({...scanRow, 'scan_detections': detectionRows});
   }
 
+  // Newest first, with the detections joined in; returns an empty list
+  // when signed out instead of throwing, so Home just shows its empty state.
   Future<List<ScanResult>> getHistory() async {
     final userId = supabase.auth.currentUser?.id;
     if (userId == null) return [];
@@ -67,7 +74,8 @@ class ScanService {
     return rows.map(ScanResult.fromMap).toList();
   }
 
-  // Signed URL for a stored photo, valid for one hour.
+  // Signed URL for a stored photo, valid for one hour; it expires while a
+  // screen stays open, which shows as a broken image until the next reload.
   Future<String> photoUrl(String imagePath) {
     return supabase.storage.from(_bucket).createSignedUrl(imagePath, 3600);
   }

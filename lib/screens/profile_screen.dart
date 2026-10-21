@@ -1,3 +1,5 @@
+// Profile tab: account card with scan totals, plus links to edit profile,
+// change password, settings, help and sign out.
 import 'package:flutter/material.dart';
 
 import '../core/app_info.dart';
@@ -26,7 +28,11 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  // Null while loading, or when nobody is signed in; the card then shows
+  // "Farmer" and an empty email.
   UserProfile? _profile;
+
+  // Only used for the scan totals on the hero card.
   List<ScanResult> _scans = [];
 
   // Guards against repeated pull-to-refresh firing a request each time.
@@ -47,6 +53,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.dispose();
   }
 
+  // A saved scan must update the totals immediately, so it skips the
+  // cooldown in ThrottledLoader.
   void _onScansChanged() => _loader(force: true);
 
   Future<void> _loadProfile() async {
@@ -267,6 +275,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Navigator.push(context, noTransitionRoute(page));
   }
 
+  // Asks first, because signing out loses the local session and the user
+  // has to type their password again.
   void _confirmLogout(BuildContext context) {
     showDialog<void>(
       context: context,
@@ -344,6 +354,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final minDelay = Future<void>.delayed(const Duration(milliseconds: 500));
     try {
       await Future.wait([const AuthService().signOut(), minDelay]);
+    // Sign-out failed, so the session is still active and the user stays
+    // on this screen.
     } catch (_) {
       if (context.mounted) {
         Navigator.of(context, rootNavigator: true).pop(); // Dismiss spinner.

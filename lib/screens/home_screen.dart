@@ -1,3 +1,5 @@
+// Home tab: greeting, the latest scan, an NPK summary of recent scans and
+// links to the guides.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';
@@ -48,6 +50,8 @@ class _HomeScreenState extends State<HomeScreen> {
     'August', 'September', 'October', 'November', 'December',
   ];
 
+  // Every scan of the signed-in user, newest first; empty until the first
+  // load finishes, which is what the "Scan your first leaf" card shows.
   List<ScanResult> _scans = [];
 
   // Guards against repeated pull-to-refresh firing a request each time.
@@ -68,6 +72,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _onScansChanged() => _loader(force: true);
 
+  // A failure here is not caught: the pull-to-refresh spinner stops and the
+  // screen keeps the scans it already had.
   Future<void> _loadDashboard() async {
     final scans = await const ScanService().getHistory();
     if (!mounted) return;

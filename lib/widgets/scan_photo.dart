@@ -1,3 +1,4 @@
+// Scan photo with each detection drawn as a box in its NPK color.
 import 'dart:math' show max;
 
 import 'package:flutter/material.dart';
@@ -17,6 +18,7 @@ class ScanPhoto extends StatefulWidget {
     this.onAspect,
   });
 
+  // The scan whose photo and detection boxes are drawn.
   final ScanResult scan;
 
   // Adds a small "N 92%" tag on each box; off for small thumbnails.
@@ -50,6 +52,8 @@ class _ScanPhotoState extends State<ScanPhoto> {
     if (oldWidget.scan.imagePath != widget.scan.imagePath) _loadUrl();
   }
 
+  // Supabase photos need a signed URL, which this fetches per scan; a
+  // failure leaves the placeholder leaf icon showing.
   void _loadUrl() {
     final path = widget.scan.imagePath;
     _aspect = null;

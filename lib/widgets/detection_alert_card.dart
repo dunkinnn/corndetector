@@ -13,6 +13,8 @@ class DetectionAlertCard extends StatelessWidget {
     required this.scanDate,
   });
 
+  // One detection from a saved scan, plus the date of the scan it came
+  // from; shared by the alerts and notifications screens.
   final Detection detection;
   final DateTime scanDate;
 

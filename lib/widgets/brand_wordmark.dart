@@ -6,6 +6,7 @@ import '../core/colors.dart';
 class BrandWordmark extends StatelessWidget {
   const BrandWordmark({super.key, this.fontSize = 20});
 
+  // Size of the whole wordmark; letter spacing follows it.
   final double fontSize;
 
   @override

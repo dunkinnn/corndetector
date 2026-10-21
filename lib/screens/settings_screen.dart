@@ -1,3 +1,4 @@
+// Settings: notification and scanning switches, not yet persisted.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';
@@ -13,6 +14,7 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  // Switch states live only in memory for now, so they reset on restart.
   bool _scanReminders = true;
   bool _deficiencyAlerts = true;
   bool _saveScanPhotos = false;
@@ -91,6 +93,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  // Styled to match the palette, since the default green is not ours.
   Widget _buildSwitch(bool value, ValueChanged<bool> onChanged) {
     return Switch(
       value: value,

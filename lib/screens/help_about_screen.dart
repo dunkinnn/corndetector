@@ -1,3 +1,4 @@
+// Help and about: app version, scanning tips and the model disclaimer.
 import 'package:flutter/material.dart';
 
 import '../core/app_info.dart';
@@ -9,6 +10,7 @@ import '../widgets/page_heading.dart';
 class HelpAboutScreen extends StatelessWidget {
   const HelpAboutScreen({super.key});
 
+  // Shown as numbered steps in the "How to scan" card.
   static const List<String> _scanSteps = [
     'Take the photo in good natural light.',
     'Focus on the middle leaves of the plant.',
@@ -130,6 +132,7 @@ class HelpAboutScreen extends StatelessWidget {
     color: AppColors.textDark,
   );
 
+  // Plain bordered card used by every section on this screen.
   Widget _buildCard({required Widget child}) {
     return Container(
       width: double.infinity,

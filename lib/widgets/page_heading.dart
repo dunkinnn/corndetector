@@ -1,3 +1,4 @@
+// Page title block and section title, shared by every main screen.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';
@@ -6,7 +7,10 @@ import '../core/colors.dart';
 class PageHeading extends StatelessWidget {
   const PageHeading({super.key, required this.kicker, required this.title});
 
+  // Small label above the title, such as "YOUR ACCOUNT".
   final String kicker;
+
+  // Large display-font title for the page.
   final String title;
 
   @override
@@ -48,6 +52,8 @@ class SectionTitle extends StatelessWidget {
   const SectionTitle(this.text, {super.key, this.action, this.onAction});
 
   final String text;
+
+  // Optional link text on the right, such as "View history".
   final String? action;
   final VoidCallback? onAction;
 

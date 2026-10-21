@@ -10,6 +10,8 @@ class UserProfile {
   final String fullName;
   final String email;
 
+  // Throws if the row has no id, which means the profiles row is missing
+  // for this user; name and email fall back to empty strings.
   factory UserProfile.fromMap(Map<String, dynamic> map) {
     return UserProfile(
       id: map['id'] as String,

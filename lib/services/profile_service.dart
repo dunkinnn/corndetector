@@ -5,6 +5,7 @@ import '../models/user_profile.dart';
 class ProfileService {
   const ProfileService();
 
+  // Returns null when nobody is signed in; callers then show "Farmer".
   Future<UserProfile?> getCurrentProfile() async {
     final userId = supabase.auth.currentUser?.id;
     if (userId == null) return null;
@@ -18,6 +19,8 @@ class ProfileService {
         authUser?.userMetadata?['full_name'] as String? ?? '';
     final fallbackEmail = authUser?.email ?? '';
 
+    // No profiles row yet, usually a sign-up where the insert trigger did
+    // not run, so fall back to the name and email held by Supabase Auth.
     if (row == null) {
       return UserProfile(
         id: userId,
@@ -37,6 +40,8 @@ class ProfileService {
     );
   }
 
+  // Throws if row-level security rejects the update, which the edit
+  // profile screen reports as "Could not save changes".
   Future<void> updateFullName(String fullName) async {
     final userId = supabase.auth.currentUser?.id;
     if (userId == null) return;

@@ -11,6 +11,7 @@ class EmptyState extends StatelessWidget {
     required this.message,
   });
 
+  // Icon, heading and one line saying how the screen gets filled.
   final IconData icon;
   final String title;
   final String message;

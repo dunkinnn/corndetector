@@ -1,3 +1,4 @@
+// Bottom bar with Home, the corn-yellow scan button and Profile.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';
@@ -19,6 +20,7 @@ class AppBottomNav extends StatelessWidget {
   final AppTab current;
 
   // Switches the visible tab. Called after onBeforeLeave allows it.
+  // Switches the visible tab in RootTabScreen's IndexedStack.
   final ValueChanged<AppTab> onTabSelected;
 
   // Called before switching tabs; return false to cancel the navigation

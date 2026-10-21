@@ -1,5 +1,18 @@
 # Activity Log
 
+## 2026-10-21: Comments across lib/ and a code map
+
+- Added a one-line purpose header to every file in `lib/` and comments on the
+  error paths, so a new developer can tell which layer a failure came from.
+- Commented the detection pipeline step by step: threshold constants, the
+  letterbox and un-letterbox math, NMS, temperature scaling, and each
+  `DetectionFailure` stage.
+- Noted the gotcha that the FutureBuilder screens read `snapshot.data ?? []`,
+  so a failed load shows the empty state rather than an error.
+- New `docs/code-map.md`: folder map, main flows, a symptom-to-file table and
+  the two log prefixes to filter on.
+- Comments only; no behavior changed and nothing was compiled.
+
 ## 2026-09-27: Result photo cropped and tags cut off
 
 - The result header used BoxFit.cover, so part of the photo (and any box in

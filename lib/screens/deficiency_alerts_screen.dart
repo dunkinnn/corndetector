@@ -1,3 +1,4 @@
+// Lists every non-healthy detection from the user's scans, newest first.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';
@@ -74,6 +75,8 @@ class _DeficiencyAlertsScreenState extends State<DeficiencyAlertsScreen> {
                     ),
                   );
                 }
+                // A failed load lands here too, since the error is not
+                // read: the screen then shows the empty state.
                 final alerts = snapshot.data ?? [];
                 if (alerts.isEmpty) {
                   return const EmptyState(

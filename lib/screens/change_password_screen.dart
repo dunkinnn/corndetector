@@ -1,3 +1,5 @@
+// Change password: re-checks the current password through AuthService
+// before applying the new one.
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -71,8 +73,11 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         ),
       );
       Navigator.pop(context);
+    // Raised by the re-check in AuthService.changePassword, so the message
+    // belongs under the current password field.
     } on AuthException catch (e) {
       setState(() => _currentError = e.message);
+    // Anything else, usually no network.
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

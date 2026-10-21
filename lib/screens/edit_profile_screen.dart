@@ -1,3 +1,5 @@
+// Edit profile: changes the display name only, since the email is the
+// Supabase sign-in identity.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';
@@ -55,6 +57,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         ),
       );
       Navigator.pop(context);
+    // Covers no network and a row-level security refusal alike.
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

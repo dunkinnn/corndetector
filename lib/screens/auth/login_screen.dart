@@ -1,3 +1,5 @@
+// Sign-in screen: validates the form locally, then calls AuthService;
+// Supabase errors are shown in the banner above the fields.
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -112,8 +114,11 @@ class _LoginScreenState extends State<LoginScreen> {
         MaterialPageRoute(builder: (_) => const RootTabScreen()),
         (route) => false,
       );
+    // Wrong password, unknown email or an unconfirmed account; e.message is
+    // Supabase's own wording and goes straight into the banner.
     } on AuthException catch (e) {
       if (mounted) setState(() => _authError = e.message);
+    // Anything else, usually no network while reaching Supabase.
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -168,7 +173,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 40),
 
-              // ─── Auth-level error banner ──────────────────────────────────
+              // Sign-in failures from Supabase are shown here, above the form.
               if (_authError != null)
                 Container(
                   width: double.infinity,

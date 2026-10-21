@@ -1,3 +1,5 @@
+// First screen on launch: shows the logo, then routes to the tab shell when
+// a Supabase session exists or to login when it does not.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -52,11 +54,8 @@ class _SplashScreenState extends State<SplashScreen> {
             Image.asset(
               'assets/images/logo.png',
               height: 120,
-              errorBuilder: (context, error, stackTrace) => const Icon(
-                Icons.eco,
-                size: 100,
-                color: AppColors.brandGreen,
-              ),
+              errorBuilder: (context, error, stackTrace) =>
+                  const Icon(Icons.eco, size: 100, color: AppColors.brandGreen),
             ),
             const SizedBox(height: 10),
             const BrandWordmark(fontSize: 32),

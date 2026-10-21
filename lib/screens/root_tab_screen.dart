@@ -1,3 +1,4 @@
+// Tab shell: keeps Home, Scan and Profile alive in one IndexedStack.
 import 'package:flutter/material.dart';
 
 import '../widgets/app_bottom_nav.dart';
@@ -17,8 +18,10 @@ class RootTabScreen extends StatefulWidget {
 }
 
 class _RootTabScreenState extends State<RootTabScreen> {
+  // Order must match the IndexedStack children below.
   static const _tabs = [AppTab.home, AppTab.scan, AppTab.profile];
 
+  // Which tab is visible.
   int _index = 0;
 
   // Registered by ScanScreen while it's mounted (see ScanScreen's

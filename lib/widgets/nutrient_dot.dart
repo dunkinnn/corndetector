@@ -6,7 +6,11 @@ import '../core/colors.dart';
 class NutrientDot extends StatelessWidget {
   const NutrientDot({super.key, required this.label, this.size = 22});
 
+  // A detection label such as "Nitrogen Deficiency" or "Healthy"; the
+  // letter and color come from AppColors in core/colors.dart.
   final String label;
+
+  // Diameter in pixels; the letter scales with it.
   final double size;
 
   @override

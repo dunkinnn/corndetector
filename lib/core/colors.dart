@@ -44,7 +44,8 @@ class AppColors {
   }
 }
 
-// Font families bundled in assets/fonts.
+// Font families bundled in assets/fonts and registered in pubspec.yaml;
+// a name that does not match there silently falls back to the system font.
 class AppFonts {
   static const String display = 'Bricolage';
   static const String body = 'Inter';

@@ -13,6 +13,8 @@ class App extends StatelessWidget {
     return MaterialApp(
       title: 'MaisNutri',
       debugShowCheckedModeBanner: false,
+      // Every screen inherits these, so a color or font change belongs in
+      // core/colors.dart rather than in a single screen.
       theme: ThemeData(
         useMaterial3: true,
         fontFamily: AppFonts.body,
@@ -31,6 +33,8 @@ class App extends StatelessWidget {
           behavior: SnackBarBehavior.floating,
         ),
       ),
+      // Splash decides the first real screen: tab shell if a Supabase
+      // session exists, otherwise login.
       home: const SplashScreen(),
     );
   }

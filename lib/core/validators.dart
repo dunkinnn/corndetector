@@ -2,6 +2,7 @@
 class Validators {
   static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
+  // All of these return null when valid, or the message to show when not.
   static String? email(String? value) {
     if (value == null || value.trim().isEmpty) return 'Email is required';
     if (!_emailPattern.hasMatch(value.trim())) return 'Enter a valid email';

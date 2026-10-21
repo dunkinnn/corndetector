@@ -1,3 +1,4 @@
+// Formatting and banding for the classifier's confidence score.
 // Displayed percentage, kept faithful to the model: a score of 0.9998 shows
 // as 99.9%, never rounded up to a 100% the classifier cannot back up.
 String confidencePercent(double confidence) {
@@ -7,7 +8,8 @@ String confidencePercent(double confidence) {
       : '${percent.round()}%';
 }
 
-// How much weight to give a classifier result, from its calibrated score.
+// How much weight to give a classifier result, from its calibrated score;
+// a low result makes the scan detail screen ask the user to retake.
 enum ConfidenceLevel { high, medium, low }
 
 // Thresholds are on calibrated probabilities (see docs/calibration.md).

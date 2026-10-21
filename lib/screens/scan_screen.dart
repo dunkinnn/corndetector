@@ -1,3 +1,5 @@
+// Scan tab: pick or take a leaf photo, run detection, save the scan, then
+// open its result screen. Most scan errors are caught and shown here.
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -14,6 +16,8 @@ import 'scan_history_screen.dart';
 
 const Color _darkText = AppColors.textDark;
 
+// Capture shows the photo frame and button; analyzing locks both while
+// detection runs.
 enum _ScanStep { capture, analyzing }
 
 // Which source the "Add a Leaf Photo" bottom sheet was tapped for.
@@ -35,6 +39,8 @@ class _ScanScreenState extends State<ScanScreen> {
   final ImagePicker _picker = ImagePicker();
 
   _ScanStep _step = _ScanStep.capture;
+
+  // The photo waiting to be analyzed, from the camera or the gallery.
   File? _image;
   bool _isPicking = false; // Guards against double-taps re-entering the picker.
 
@@ -111,6 +117,7 @@ class _ScanScreenState extends State<ScanScreen> {
         _imageIsOwnedTempFile = false; // May be the user's own gallery file.
       });
     } on PlatformException catch (e) {
+      // Gallery permission denied, or the picker could not open at all.
       if (!mounted) return;
       final message = e.code == 'photo_access_denied'
           ? 'Photo library access denied. Enable it in your device settings.'
@@ -129,7 +136,9 @@ class _ScanScreenState extends State<ScanScreen> {
     if (image == null || _step == _ScanStep.analyzing) return;
     setState(() => _step = _ScanStep.analyzing);
     try {
+      // Step 1, on-device models: see services/detection_service.dart.
       final detections = await const DetectionService().detect(image);
+      // Step 2, upload and save to Supabase: see services/scan_service.dart.
       final scan = await const ScanService().saveScan(
         detections: detections,
         photo: image,
@@ -140,6 +149,7 @@ class _ScanScreenState extends State<ScanScreen> {
         MaterialPageRoute(builder: (_) => ScanHistoryDetailScreen(scan: scan)),
       );
       if (mounted) _reset();
+    // Not an error: the photo simply had no leaf the model recognized.
     } on NoLeafDetectedException {
       if (!mounted) return;
       setState(() => _step = _ScanStep.capture);
@@ -156,6 +166,8 @@ class _ScanScreenState extends State<ScanScreen> {
       debugPrint('[Scan] analyze failed: $e\n$st');
       if (!mounted) return;
       setState(() => _step = _ScanStep.capture);
+      // Each branch names the step that failed, so a tester can tell a
+      // model problem from a network one without reading the log.
       final message = switch (e) {
         DetectionFailure(stage: DetectionStage.loadModels) =>
           'Could not load the detection model. Fully restart the app and try again.',
@@ -174,6 +186,7 @@ class _ScanScreenState extends State<ScanScreen> {
     }
   }
 
+  // Back to an empty capture screen after a finished or failed scan.
   void _reset() {
     _dropCurrentImage();
     setState(() {

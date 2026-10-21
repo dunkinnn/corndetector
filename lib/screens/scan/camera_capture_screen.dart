@@ -1,3 +1,5 @@
+// In-app camera used by the scan tab, so the app stays in the foreground
+// while a leaf photo is taken.
 import 'dart:io';
 
 import 'package:camera/camera.dart';
@@ -50,6 +52,7 @@ class _CameraCaptureScreenState extends State<CameraCaptureScreen> {
       await controller.initialize();
       if (!mounted) return;
       setState(() => _controller = controller);
+    // No camera permission, or no usable camera on the device.
     } catch (_) {
       if (mounted) {
         setState(

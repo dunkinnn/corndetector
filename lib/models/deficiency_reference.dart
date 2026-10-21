@@ -17,6 +17,8 @@ class DeficiencyReference {
   final String timing;
   final String note;
 
+  // Throws if any column is missing, so keep this in step with the table
+  // in supabase/schema.sql.
   factory DeficiencyReference.fromMap(Map<String, dynamic> map) {
     return DeficiencyReference(
       label: map['label'] as String,

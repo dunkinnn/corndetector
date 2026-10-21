@@ -1,3 +1,5 @@
+// Sign-up screen: name, email and password with a live strength checklist
+// and the terms consent checkbox.
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -212,8 +214,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
           ),
         );
       }
+    // Shown under the email field, since the usual cause is an address that
+    // is already registered.
     } on AuthException catch (e) {
       if (mounted) setState(() => _emailError = e.message);
+    // Anything else, usually no network while reaching Supabase.
     } catch (e) {
       if (mounted) {
         setState(() => _emailError = 'Something went wrong. Please try again.');

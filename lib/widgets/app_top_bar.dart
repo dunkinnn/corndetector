@@ -23,13 +23,20 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
     this.showBack = false,
   });
 
+  // Centered title instead of the brand header.
   final String? title;
+
+  // Small line under that title.
   final String? description;
+
+  // Kept for older call sites; the bar no longer draws a profile action.
   final bool showProfile;
 
   // Set on pushed sub-screens so the user can get back.
   final bool showBack;
 
+  // Screens add this plus the status bar height as top padding, since the
+  // bar is transparent and the body scrolls behind it.
   static const double height = 70;
   static const Color _darkBlue = AppColors.textDark;
   static const Color _textSecondary = AppColors.textMuted;
@@ -87,6 +94,8 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
           ? null
           : Row(
               children: [
+                // Falls back to a leaf icon if the logo asset is missing
+                // from assets/images or from pubspec.yaml.
                 Image.asset(
                   'assets/images/logo.png',
                   height: 40,

@@ -23,6 +23,8 @@ class BrandTextField extends StatelessWidget {
   final bool obscureText;
   final VoidCallback? onToggleObscure;
   final TextInputType? keyboardType;
+  // Non-null turns the border red and shows the message underneath; the
+  // text comes from core/validators.dart or from a Supabase AuthException.
   final String? error;
 
   // Called on every keystroke; lets the parent clear its error state and

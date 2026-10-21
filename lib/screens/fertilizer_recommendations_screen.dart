@@ -1,3 +1,5 @@
+// Reference guide of fertilizer rates and timing, read from
+// deficiency_reference.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';
@@ -65,6 +67,8 @@ class _FertilizerRecommendationsScreenState
                     ),
                   );
                 }
+                // A failed load lands here too, since the error is not
+                // read: the list then shows as empty.
                 final entries = snapshot.data ?? [];
                 if (entries.isEmpty) {
                   return const EmptyState(
