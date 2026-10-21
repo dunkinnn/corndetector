@@ -1,5 +1,15 @@
 # Activity Log
 
+## 2026-10-21: Plain-language comments for non-developers
+
+- Every file in `lib/` now carries an "In plain words:" line under its
+  technical header, describing the part in words a client can follow.
+- Added the same plain wording at the points a client asks about: the four
+  steps inside `DetectionService.detect`, the 0.45 leaf threshold, the
+  calibration temperature, what the background pipeline does, how a scan is
+  saved, and what the High, Medium and Low bands mean.
+- Comments only; no behavior changed and nothing was compiled.
+
 ## 2026-10-21: Comments across lib/ and a code map
 
 - Added a one-line purpose header to every file in `lib/` and comments on the
