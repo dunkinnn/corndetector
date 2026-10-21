@@ -1,5 +1,7 @@
 // Home tab: greeting, the latest scan, an NPK summary of recent scans and
 // links to the guides.
+// In plain words: the first page after signing in: the latest scan, a summary
+// of recent scans and the guides.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';

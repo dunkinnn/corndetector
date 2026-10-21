@@ -1,3 +1,4 @@
+// In plain words: reads and updates the user name shown on the profile.
 import '../core/supabase_config.dart';
 import '../models/user_profile.dart';
 

@@ -1,5 +1,6 @@
 // Reference guide of fertilizer rates and timing, read from
 // deficiency_reference.
+// In plain words: the guide with fertilizer amounts and when to apply them.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';

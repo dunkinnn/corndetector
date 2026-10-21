@@ -1,5 +1,6 @@
 // Sends a Supabase password reset email; the confirmation is deliberately
 // the same whether or not the address exists.
+// In plain words: the page that emails a password reset link.
 import 'package:flutter/material.dart';
 
 import '../../core/validators.dart';

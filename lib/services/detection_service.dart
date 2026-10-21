@@ -1,3 +1,5 @@
+// In plain words: the AI part: it finds the leaves in the photo and tells
+// which nutrient is lacking.
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:math';
@@ -46,6 +48,11 @@ class DetectionService {
   // Model bytes are read from assets once and reused for every scan.
   static Future<(Uint8List, Uint8List)>? _modelBytes;
 
+  // In plain words, this runs the whole check on one photo:
+  // 1. load the two AI model files that ship inside the app,
+  // 2. download the symptom and fertilizer advice from the database,
+  // 3. find the leaves in the photo and decide what each one is lacking,
+  // 4. attach the advice to each leaf and hand the results back.
   Future<List<Detection>> detect(File photo) async {
     final (Uint8List, Uint8List) models;
     try {
@@ -140,7 +147,8 @@ const _classLabels = [
 ];
 
 // Minimum YOLO score for a box to count as a leaf; below this the photo is
-// treated as having no leaf at all.
+// treated as having no leaf at all. In plain words: how sure the app must be
+// that it is looking at a corn leaf before it checks it, here 45 percent.
 const double _leafConfThreshold = 0.45;
 
 // Overlap above which two boxes are taken to be the same leaf.
@@ -151,6 +159,8 @@ const double _nmsContainment = 0.7;
 
 // Softmax temperature for the classifier, fitted on the validation set with
 // docs/calibration.md. Above 1.0 it softens the near-100% scores; 1.0 is raw.
+// In plain words: a correction so the percentage shown matches how often the
+// model is actually right, instead of always reading close to 100 percent.
 const double _temperature = 1.0;
 // Photos are shrunk to this longest side first, to keep decoding and
 // inference within a phone's memory.
@@ -160,6 +170,8 @@ const int _maxSide = 1280;
 const int _classifierSize = 224;
 
 // Full pipeline, run off the UI thread: decode, detect, crop, classify.
+// In plain words: open the photo, find each leaf, cut it out, and judge it.
+// It runs in the background so the app does not freeze while it works.
 List<_Leaf> _analyze(String path, Uint8List yoloBytes, Uint8List clsBytes) {
   // A null result means the file is not a readable image, for example a
   // capture that was interrupted before it finished writing.

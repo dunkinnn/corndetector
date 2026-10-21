@@ -1,4 +1,5 @@
 // Shared input validation helpers for auth forms.
+// In plain words: checks what the user typed in the sign up and login forms.
 class Validators {
   static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 

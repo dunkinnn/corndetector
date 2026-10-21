@@ -1,5 +1,6 @@
 // Sign-up screen: name, email and password with a live strength checklist
 // and the terms consent checkbox.
+// In plain words: the account creation page.
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 

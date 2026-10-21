@@ -1,3 +1,4 @@
+// In plain words: the message shown when a list has nothing in it yet.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';

@@ -1,4 +1,5 @@
 // App entry point: starts Supabase, then hands off to App in app.dart.
+// In plain words: the first code that runs when the app is opened.
 import 'package:flutter/material.dart';
 
 import 'app.dart';

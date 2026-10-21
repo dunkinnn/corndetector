@@ -1,5 +1,7 @@
 // Reference symptom and fertilizer guidance for a deficiency label, one row
 // in the `deficiency_reference` table.
+// In plain words: the symptom description and fertilizer advice for one
+// deficiency.
 class DeficiencyReference {
   const DeficiencyReference({
     required this.label,

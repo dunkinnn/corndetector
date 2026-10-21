@@ -1,5 +1,6 @@
 // In-app camera used by the scan tab, so the app stays in the foreground
 // while a leaf photo is taken.
+// In plain words: the camera inside the app, used for taking the leaf photo.
 import 'dart:io';
 
 import 'package:camera/camera.dart';

@@ -1,3 +1,5 @@
+// In plain words: a box where the user types, which turns red when the entry
+// is wrong.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';

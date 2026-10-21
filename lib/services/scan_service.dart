@@ -1,3 +1,5 @@
+// In plain words: uploads the leaf photo and saves each scan into the
+// history.
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -19,6 +21,8 @@ class ScanService {
 
   // Saves one scan and its detections, uploading the photo first. Any
   // failure here throws and the scan screen shows a save error.
+  // In plain words: the photo is uploaded to the user's own storage, then
+  // the result is written to history so it can be opened again later.
   Future<ScanResult> saveScan({
     required List<Detection> detections,
     File? photo,

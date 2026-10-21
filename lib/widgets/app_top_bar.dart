@@ -1,3 +1,5 @@
+// In plain words: the header at the top with the logo and the notification
+// bell.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';

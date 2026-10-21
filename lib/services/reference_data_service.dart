@@ -1,3 +1,5 @@
+// In plain words: downloads the symptom and fertilizer advice from the
+// database.
 import '../core/supabase_config.dart';
 import '../models/deficiency_reference.dart';
 

@@ -1,5 +1,6 @@
 // Scan history list, and the result screen for one scan: photo with boxes,
 // what we see, and what to apply.
+// In plain words: the list of past scans, and the result page for one scan.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 

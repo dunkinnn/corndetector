@@ -1,3 +1,4 @@
+// In plain words: the small colored circle with N, P or K in it.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';

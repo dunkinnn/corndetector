@@ -1,4 +1,5 @@
 // Lists every non-healthy detection from the user's scans, newest first.
+// In plain words: the list of leaves found lacking a nutrient.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';

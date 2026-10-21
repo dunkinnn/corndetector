@@ -1,5 +1,7 @@
 // Guards a reload against repeated taps or pulls, used by Home and Profile.
 // Runs a load one at a time and skips repeats within a short cooldown.
+// In plain words: stops the app from reloading again and again when the user
+// keeps pulling down.
 class ThrottledLoader {
   ThrottledLoader(this._load, {this.cooldown = const Duration(seconds: 5)});
 

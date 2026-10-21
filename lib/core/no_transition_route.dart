@@ -1,3 +1,4 @@
+// In plain words: opens a page instantly, with no sliding animation.
 import 'package:flutter/material.dart';
 
 /// Route with no transition animation, used when switching between top-level

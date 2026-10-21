@@ -1,4 +1,6 @@
 // Bottom bar with Home, the corn-yellow scan button and Profile.
+// In plain words: the bar at the bottom with Home, the camera button and
+// Profile.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';

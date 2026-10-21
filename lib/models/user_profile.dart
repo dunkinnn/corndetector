@@ -1,4 +1,5 @@
 // The signed-in user's profile, one row in the `profiles` table.
+// In plain words: the name and email of the signed in user.
 class UserProfile {
   const UserProfile({
     required this.id,

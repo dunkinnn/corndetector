@@ -1,5 +1,6 @@
 // Edit profile: changes the display name only, since the email is the
 // Supabase sign-in identity.
+// In plain words: the page for changing the display name.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';

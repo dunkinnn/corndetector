@@ -1,3 +1,4 @@
+// In plain words: sets the name, colors and fonts used by every screen.
 import 'package:flutter/material.dart';
 
 import 'core/colors.dart';

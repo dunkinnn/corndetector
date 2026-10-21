@@ -1,4 +1,5 @@
 // Reference guide of deficiency symptoms, read from deficiency_reference.
+// In plain words: the guide explaining the symptoms of each deficiency.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';

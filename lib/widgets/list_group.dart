@@ -1,4 +1,6 @@
 // Settings-style grouped list, shared by Home, Profile and Settings.
+// In plain words: the white box of menu rows used in Home, Profile and
+// Settings.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';

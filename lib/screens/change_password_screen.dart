@@ -1,5 +1,6 @@
 // Change password: re-checks the current password through AuthService
 // before applying the new one.
+// In plain words: the page for changing the password.
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 

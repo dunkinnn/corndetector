@@ -1,4 +1,6 @@
 // Scan photo with each detection drawn as a box in its NPK color.
+// In plain words: shows a scanned photo with a colored box drawn around each
+// leaf found.
 import 'dart:math' show max;
 
 import 'package:flutter/material.dart';

@@ -1,5 +1,6 @@
 // Same deficient detections as the alerts screen, opened from the bell in
 // the top bar.
+// In plain words: the same alerts, opened from the bell at the top.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';

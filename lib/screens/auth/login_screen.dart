@@ -1,5 +1,6 @@
 // Sign-in screen: validates the form locally, then calls AuthService;
 // Supabase errors are shown in the banner above the fields.
+// In plain words: the sign in page.
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';

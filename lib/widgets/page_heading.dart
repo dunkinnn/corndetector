@@ -1,4 +1,6 @@
 // Page title block and section title, shared by every main screen.
+// In plain words: the big title at the top of a page and the smaller section
+// titles.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';

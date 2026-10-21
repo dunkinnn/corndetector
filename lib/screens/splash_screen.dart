@@ -1,5 +1,7 @@
 // First screen on launch: shows the logo, then routes to the tab shell when
 // a Supabase session exists or to login when it does not.
+// In plain words: the logo screen shown while the app checks if the user is
+// already signed in.
 import 'dart:async';
 
 import 'package:flutter/material.dart';

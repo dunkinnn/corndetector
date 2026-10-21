@@ -1,3 +1,4 @@
+// In plain words: the round back arrow at the top left of a page.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';

@@ -1,3 +1,5 @@
+// In plain words: signing up, signing in, signing out and changing a
+// password.
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/supabase_config.dart';

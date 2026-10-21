@@ -1,4 +1,5 @@
 // Settings: notification and scanning switches, not yet persisted.
+// In plain words: the page with the notification and scanning switches.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';

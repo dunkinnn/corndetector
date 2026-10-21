@@ -1,3 +1,4 @@
+// In plain words: the MaisNutri name written in the brand style.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';

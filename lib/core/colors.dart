@@ -1,3 +1,5 @@
+// In plain words: the colors and fonts of the app, taken from the MaisNutri
+// logo.
 import 'package:flutter/material.dart';
 
 // Palette taken from the MaisNutri logo: leaf, cob, soil line and NPK dots.

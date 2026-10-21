@@ -1,4 +1,6 @@
 // Tab shell: keeps Home, Scan and Profile alive in one IndexedStack.
+// In plain words: holds the three main tabs so switching between them is
+// instant.
 import 'package:flutter/material.dart';
 
 import '../widgets/app_bottom_nav.dart';

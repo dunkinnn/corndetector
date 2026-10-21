@@ -1,3 +1,4 @@
+// In plain words: one alert card about a leaf that needs attention.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';

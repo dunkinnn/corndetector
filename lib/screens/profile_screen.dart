@@ -1,5 +1,7 @@
 // Profile tab: account card with scan totals, plus links to edit profile,
 // change password, settings, help and sign out.
+// In plain words: the account page with the user name, scan totals and the
+// menu.
 import 'package:flutter/material.dart';
 
 import '../core/app_info.dart';

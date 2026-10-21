@@ -1,3 +1,5 @@
+// In plain words: the main button of a page, which shows a spinner while it
+// works.
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';

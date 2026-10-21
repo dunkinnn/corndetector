@@ -2,6 +2,8 @@
 // A detection's location on the photo, as fractions (0.0-1.0) of the
 // image so it's independent of display size. Absent for scans saved before
 // this existed, or if the model didn't localize a given detection.
+// In plain words: one saved scan: its photo, what was found, and where on the
+// photo it was found.
 class DetectionBox {
   const DetectionBox({
     required this.left,

@@ -1,3 +1,4 @@
+// In plain words: the address and public key of the online database.
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Supabase project credentials. The publishable key is safe to ship in

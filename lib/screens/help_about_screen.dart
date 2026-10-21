@@ -1,4 +1,6 @@
 // Help and about: app version, scanning tips and the model disclaimer.
+// In plain words: the help page with scanning tips, the app version and the
+// disclaimer.
 import 'package:flutter/material.dart';
 
 import '../core/app_info.dart';

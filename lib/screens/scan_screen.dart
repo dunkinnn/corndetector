@@ -1,5 +1,7 @@
 // Scan tab: pick or take a leaf photo, run detection, save the scan, then
 // open its result screen. Most scan errors are caught and shown here.
+// In plain words: the page where the farmer takes or chooses a leaf photo and
+// starts the scan.
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
