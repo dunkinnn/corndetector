@@ -1,0 +1,34 @@
+[
+  {
+    "label": "Healthy",
+    "symptom": "Uniform green leaves with no visible discoloration.",
+    "fertilizer": "No additional fertilizer needed",
+    "rate": "Maintain current program",
+    "timing": "Next scheduled application",
+    "note": "Re-scan in 7 to 10 days to confirm the crop stays on track."
+  },
+  {
+    "label": "Nitrogen Deficiency",
+    "symptom": "V-shaped pale green to yellowing starting at the leaf tip of older leaves and progressing down the midrib toward the base.",
+    "fertilizer": "Urea (46-0-0)",
+    "rate": "2 to 3 bags per hectare",
+    "timing": "Side-dress at V6 to V8, before tasseling",
+    "note": "Apply to moist soil and cover lightly to reduce loss to the air."
+  },
+  {
+    "label": "Phosphorus Deficiency",
+    "symptom": "Stunted appearance with dark green, purpling, or reddish-purple discoloration starting on the tips/undersides of young leaves and spreading outward.",
+    "fertilizer": "Solophos (0-18-0)",
+    "rate": "2 bags per hectare",
+    "timing": "Band near the root zone at planting or early vegetative",
+    "note": "Check soil pH; uptake drops sharply in strongly acidic soil."
+  },
+  {
+    "label": "Potassium Deficiency",
+    "symptom": "Yellowing and scorching (\"firing\") along the margins of older leaves, progressing inward while leaving the center green.",
+    "fertilizer": "Muriate of Potash (0-0-60)",
+    "rate": "1 to 2 bags per hectare",
+    "timing": "Apply during early vegetative growth",
+    "note": "Split the dose on sandy soil to limit leaching."
+  }
+]

@@ -10,11 +10,18 @@ class ProfileService {
   Future<UserProfile?> getCurrentProfile() async {
     final userId = supabase.auth.currentUser?.id;
     if (userId == null) return null;
-    final row = await supabase
-        .from('profiles')
-        .select()
-        .eq('id', userId)
-        .maybeSingle();
+    // Offline, or any read failure: fall back to what Supabase Auth cached
+    // on this device, so the profile page still fills in with no signal.
+    Map<String, dynamic>? row;
+    try {
+      row = await supabase
+          .from('profiles')
+          .select()
+          .eq('id', userId)
+          .maybeSingle();
+    } catch (_) {
+      row = null;
+    }
     final authUser = supabase.auth.currentUser;
     final fallbackName =
         authUser?.userMetadata?['full_name'] as String? ?? '';

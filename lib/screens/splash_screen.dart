@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../core/colors.dart';
+import '../core/setup_state.dart';
 import '../core/supabase_config.dart';
 import '../widgets/brand_wordmark.dart';
 import 'auth/login_screen.dart';
@@ -36,7 +37,11 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<void> _redirect() async {
     await Future.delayed(const Duration(milliseconds: 1200));
     if (!mounted) return;
-    final isSignedIn = supabase.auth.currentSession != null;
+    // A set-up phone opens straight into the app; the session may be
+    // expired after a long time offline and refreshes on the next sync.
+    final isSignedIn =
+        supabase.auth.currentSession != null || await SetupState.isDone();
+    if (!mounted) return;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (_) =>

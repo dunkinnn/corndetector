@@ -106,12 +106,16 @@ class ScanResult {
     required this.createdAt,
     required this.detections,
     this.imagePath,
+    this.synced = false,
   });
 
   final String id;
   final DateTime createdAt;
   final List<Detection> detections;
   final String? imagePath;
+
+  // False until SyncService has copied this scan to Supabase.
+  final bool synced;
 
   // True only when every detection in this scan is Healthy - a scan mixing
   // a healthy leaf with a deficient one still counts as deficient overall.
@@ -137,6 +141,7 @@ class ScanResult {
       createdAt: DateTime.parse(map['created_at'] as String),
       imagePath: map['image_path'] as String?,
       detections: rawDetections.map(Detection.fromMap).toList(),
+      synced: map['synced'] == 1 || map['synced'] == true,
     );
   }
 }

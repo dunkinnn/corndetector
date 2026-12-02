@@ -2,6 +2,7 @@
 // password.
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../core/setup_state.dart';
 import '../core/supabase_config.dart';
 
 // Thin wrapper around Supabase Auth for sign up, sign in, sign out, and
@@ -38,8 +39,11 @@ class AuthService {
     return supabase.auth.resetPasswordForEmail(email);
   }
 
-  Future<void> signOut() {
-    return supabase.auth.signOut();
+  // Clears the local setup flag too, so the splash screen stops letting
+  // this phone straight into the app.
+  Future<void> signOut() async {
+    await SetupState.clear();
+    await supabase.auth.signOut();
   }
 
   // Re-verifies the current password before applying the new one, so a

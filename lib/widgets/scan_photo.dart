@@ -1,6 +1,7 @@
 // Scan photo with each detection drawn as a box in its NPK color.
 // In plain words: shows a scanned photo with a colored box drawn around each
 // leaf found.
+import 'dart:io';
 import 'dart:math' show max;
 
 import 'package:flutter/material.dart';
@@ -38,39 +39,42 @@ class ScanPhoto extends StatefulWidget {
 }
 
 class _ScanPhotoState extends State<ScanPhoto> {
-  Future<String>? _urlFuture;
+  Future<File?>? _fileFuture;
   double? _aspect;
 
   @override
   void initState() {
     super.initState();
-    _loadUrl();
+    _loadFile();
   }
 
   // Home reuses this widget when a newer scan arrives, so reload its photo.
   @override
   void didUpdateWidget(ScanPhoto oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.scan.imagePath != widget.scan.imagePath) _loadUrl();
+    if (oldWidget.scan.imagePath != widget.scan.imagePath) _loadFile();
   }
 
-  // Supabase photos need a signed URL, which this fetches per scan; a
-  // failure leaves the placeholder leaf icon showing.
-  void _loadUrl() {
+  // Photos live in the app's own folder; a missing file leaves the
+  // placeholder leaf icon showing.
+  void _loadFile() {
     final path = widget.scan.imagePath;
     _aspect = null;
     if (path == null) {
-      _urlFuture = null;
+      _fileFuture = null;
       return;
     }
-    final future = const ScanService().photoUrl(path);
-    _urlFuture = future;
-    if (widget.fitWhole) future.then(_resolveAspect).catchError((_) {});
+    final future = const ScanService().photoFile(path);
+    _fileFuture = future;
+    if (widget.fitWhole) {
+      future.then(_resolveAspect).catchError((_) => null);
+    }
   }
 
   // The photo's own width/height, used to map the boxes onto the crop.
-  void _resolveAspect(String url) {
-    NetworkImage(url).resolve(const ImageConfiguration()).addListener(
+  void _resolveAspect(File? file) {
+    if (file == null) return;
+    FileImage(file).resolve(const ImageConfiguration()).addListener(
       ImageStreamListener((info, _) {
         final aspect = info.image.width / info.image.height;
         if (!mounted || _aspect == aspect) return;
@@ -84,18 +88,19 @@ class _ScanPhotoState extends State<ScanPhoto> {
   Widget build(BuildContext context) {
     return ColoredBox(
       color: AppColors.primaryDark,
-      child: _urlFuture == null
+      child: _fileFuture == null
           ? _placeholder()
-          : FutureBuilder<String>(
-              future: _urlFuture,
+          : FutureBuilder<File?>(
+              future: _fileFuture,
               builder: (context, snapshot) {
-                if (!snapshot.hasData) return _placeholder();
+                final file = snapshot.data;
+                if (file == null) return _placeholder();
                 return LayoutBuilder(
                   builder: (context, constraints) => Stack(
                     fit: StackFit.expand,
                     children: [
-                      Image.network(
-                        snapshot.data!,
+                      Image.file(
+                        file,
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) =>
                             _placeholder(),

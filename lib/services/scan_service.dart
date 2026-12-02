@@ -1,86 +1,102 @@
-// In plain words: uploads the leaf photo and saves each scan into the
-// history.
+// In plain words: saves each scan and its photo on the phone, and reads the
+// history back.
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
-import '../core/supabase_config.dart';
 import '../models/scan_result.dart';
+import 'local_database.dart';
+import 'photo_storage.dart';
+import 'sync_service.dart';
 
-// Persists leaf scan results and photos, and reads them back per user. A
-// scan can hold more than one detection (a photo with more than one leaf
-// or symptom area), so this writes one `scans` row plus one
-// `scan_detections` row per detection.
+// Stores leaf scans on the device, so scanning and history work with no
+// signal. One `scans` row plus one `scan_detections` row per detected leaf,
+// matching the Supabase tables used by the optional backup.
 class ScanService {
   const ScanService();
-
-  static const _bucket = 'scan-photos';
 
   // Bumped after every save so screens showing history can reload.
   static final ValueNotifier<int> changes = ValueNotifier(0);
 
-  // Saves one scan and its detections, uploading the photo first. Any
-  // failure here throws and the scan screen shows a save error.
-  // In plain words: the photo is uploaded to the user's own storage, then
-  // the result is written to history so it can be opened again later.
+  // Saves the photo first, then the rows, then reports the change. Nothing
+  // here needs network; `synced` stays 0 until a backup uploads it.
   Future<ScanResult> saveScan({
     required List<Detection> detections,
     File? photo,
   }) async {
-    final userId = supabase.auth.currentUser?.id;
-    if (userId == null) throw StateError('No signed-in user.');
     if (detections.isEmpty) {
       throw ArgumentError('A scan needs at least one detection.');
     }
+    final db = await LocalDatabase.instance;
+    final createdAt = DateTime.now();
+    final id = createdAt.microsecondsSinceEpoch.toString();
 
-    // Upload first: a failed upload must not leave a scan row with no photo.
+    // A failed photo save must not leave a scan row pointing at nothing.
     String? imagePath;
-    if (photo != null) {
-      imagePath = '$userId/${DateTime.now().microsecondsSinceEpoch}.jpg';
-      await supabase.storage.from(_bucket).upload(imagePath, photo);
-    }
+    if (photo != null) imagePath = await const PhotoStorage().save(photo, id);
 
-    final scanRow = await supabase
-        .from('scans')
-        .insert({'user_id': userId, 'image_path': imagePath})
-        .select()
-        .single();
-    final scanId = scanRow['id'] as String;
-
-    // One row per detected leaf; a failure here leaves the scan row with no
-    // detections, which breaks primaryDetection when it is read back.
-    final detectionRows = await supabase
-        .from('scan_detections')
-        .insert([
-          for (final detection in detections)
-            {
-              'scan_id': scanId,
-              'user_id': userId,
-              ...detection.toInsertMap(),
-            },
-        ])
-        .select();
+    await db.transaction((txn) async {
+      await txn.insert('scans', {
+        'id': id,
+        'created_at': createdAt.toIso8601String(),
+        'image_path': imagePath,
+        'synced': 0,
+      });
+      for (final detection in detections) {
+        await txn.insert('scan_detections', {
+          'scan_id': id,
+          ...detection.toInsertMap(),
+        });
+      }
+    });
 
     changes.value++;
-    return ScanResult.fromMap({...scanRow, 'scan_detections': detectionRows});
+    // Backs up immediately when there is a connection; offline it stays
+    // marked as waiting and the next sync picks it up.
+    const SyncService().syncInBackground();
+    return ScanResult(
+      id: id,
+      createdAt: createdAt,
+      detections: detections,
+      imagePath: imagePath,
+    );
   }
 
-  // Newest first, with the detections joined in; returns an empty list
-  // when signed out instead of throwing, so Home just shows its empty state.
+  // Newest first, with each scan's detections attached, including whether
+  // each one has been backed up. Returns an empty
+  // list on a fresh install, which is what Home's first-scan card shows.
   Future<List<ScanResult>> getHistory() async {
-    final userId = supabase.auth.currentUser?.id;
-    if (userId == null) return [];
-    final rows = await supabase
-        .from('scans')
-        .select('*, scan_detections(*)')
-        .eq('user_id', userId)
-        .order('created_at', ascending: false);
-    return rows.map(ScanResult.fromMap).toList();
+    final db = await LocalDatabase.instance;
+    final scans = await db.query('scans', orderBy: 'created_at desc');
+    if (scans.isEmpty) return [];
+    final detections = await db.query('scan_detections');
+
+    // Grouped in memory: a few hundred rows at most, so no join needed.
+    final byScan = <String, List<Map<String, dynamic>>>{};
+    for (final row in detections) {
+      byScan.putIfAbsent(row['scan_id'] as String, () => []).add(row);
+    }
+    return [
+      for (final scan in scans)
+        ScanResult.fromMap({
+          ...scan,
+          'scan_detections': byScan[scan['id']] ?? const [],
+        }),
+    ];
   }
 
-  // Signed URL for a stored photo, valid for one hour; it expires while a
-  // screen stays open, which shows as a broken image until the next reload.
-  Future<String> photoUrl(String imagePath) {
-    return supabase.storage.from(_bucket).createSignedUrl(imagePath, 3600);
+  // The saved photo for a scan, or null when it was never saved or the
+  // app's data was cleared; the photo widget then shows its placeholder.
+  Future<File?> photoFile(String imagePath) {
+    return const PhotoStorage().file(imagePath);
+  }
+
+  // Removes a scan, its detections (through the foreign key) and its photo.
+  Future<void> deleteScan(ScanResult scan) async {
+    final db = await LocalDatabase.instance;
+    await db.delete('scans', where: 'id = ?', whereArgs: [scan.id]);
+    final imagePath = scan.imagePath;
+    if (imagePath != null) await const PhotoStorage().delete(imagePath);
+    changes.value++;
   }
 }

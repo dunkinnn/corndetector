@@ -59,6 +59,15 @@ dependencies:
   # Photo decoding, cropping, and resizing before inference.
   image: ^4.3.0
 
+  # On-device database for scan history, so the app works with no signal.
+  sqflite: ^2.4.1
+
+  # Finds the app's own folder for the database and the saved photos.
+  path_provider: ^2.1.5
+
+  # Joins file paths safely across platforms.
+  path: ^1.9.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -83,6 +92,7 @@ flutter:
   assets:
     - assets/images/logo.png
     - assets/models/
+    - assets/data/
 
   # Brand typefaces: Bricolage Grotesque for headings, Inter for body text.
   fonts:

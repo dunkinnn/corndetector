@@ -130,9 +130,25 @@ class _ScanHistoryScreenState extends State<ScanHistoryScreen> {
                           ),
                         ),
                       const SizedBox(height: 4),
-                      Text(
-                        _formatDate(scan.createdAt),
-                        style: const TextStyle(fontSize: 12, color: _textMuted),
+                      Row(
+                        children: [
+                          Text(
+                            _formatDate(scan.createdAt),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: _textMuted,
+                            ),
+                          ),
+                          // Marks a scan that is still only on this phone.
+                          if (!scan.synced) ...[
+                            const SizedBox(width: 6),
+                            const Icon(
+                              Icons.cloud_queue_rounded,
+                              size: 14,
+                              color: _textMuted,
+                            ),
+                          ],
+                        ],
                       ),
                     ],
                   ),

@@ -1,8 +1,11 @@
 // Tab shell: keeps Home, Scan and Profile alive in one IndexedStack.
 // In plain words: holds the three main tabs so switching between them is
 // instant.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import '../services/sync_service.dart';
 import '../widgets/app_bottom_nav.dart';
 import 'home_screen.dart';
 import 'profile_screen.dart';
@@ -19,12 +22,37 @@ class RootTabScreen extends StatefulWidget {
   State<RootTabScreen> createState() => _RootTabScreenState();
 }
 
-class _RootTabScreenState extends State<RootTabScreen> {
+class _RootTabScreenState extends State<RootTabScreen>
+    with WidgetsBindingObserver {
   // Order must match the IndexedStack children below.
   static const _tabs = [AppTab.home, AppTab.scan, AppTab.profile];
 
   // Which tab is visible.
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // Catches anything saved while the phone had no connection, and pulls
+    // the backup down if this phone has no scans yet.
+    const SyncService().syncInBackground();
+    unawaited(const SyncService().restoreIfEmpty());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // Coming back to the app is the usual moment the connection has returned.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      const SyncService().syncInBackground();
+    }
+  }
 
   // Registered by ScanScreen while it's mounted (see ScanScreen's
   // onRegisterLeaveGuard), so switching away from Scan can still warn about

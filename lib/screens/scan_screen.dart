@@ -158,7 +158,8 @@ class _ScanScreenState extends State<ScanScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'No corn leaf found. Retake the photo with the leaf filling the frame.',
+            'That does not look like a corn leaf. Take a close-up of one '
+            'leaf, filling most of the frame, in good light.',
           ),
         ),
       );

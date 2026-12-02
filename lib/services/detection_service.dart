@@ -162,6 +162,19 @@ const double _nmsContainment = 0.7;
 // In plain words: a correction so the percentage shown matches how often the
 // model is actually right, instead of always reading close to 100 percent.
 const double _temperature = 1.0;
+// Smallest share of the photo a real leaf close-up can take up; below this
+// the box is scenery, not the leaf the farmer meant to photograph.
+const double _minBoxArea = 0.02;
+
+// Share of sampled pixels inside the box that must look like plant material.
+const double _minPlantPixels = 0.35;
+
+// How much greener than blue a pixel must be to count as plant material.
+const double _greenMargin = 10;
+
+// Grid of points sampled inside each box for the check above.
+const int _samplesPerSide = 48;
+
 // Photos are shrunk to this longest side first, to keep decoding and
 // inference within a phone's memory.
 const int _maxSide = 1280;
@@ -189,7 +202,14 @@ List<_Leaf> _analyze(String path, Uint8List yoloBytes, Uint8List clsBytes) {
   final yolo = Interpreter.fromBuffer(yoloBytes);
   final classifier = Interpreter.fromBuffer(clsBytes);
   try {
-    final boxes = _detectLeaves(yolo, photo);
+    // The detector was trained on corn leaves only, so it was never shown a
+    // non-leaf and can box random clutter. These checks drop anything too
+    // small or that is not plant-colored, which is what keeps a photo of a
+    // room from coming back as a deficiency.
+    final boxes = [
+      for (final b in _detectLeaves(yolo, photo))
+        if (_looksLikeLeaf(photo, b)) b,
+    ];
     return [
       for (final b in boxes) _classify(classifier, photo, b),
     ];
@@ -198,6 +218,46 @@ List<_Leaf> _analyze(String path, Uint8List yoloBytes, Uint8List clsBytes) {
     yolo.close();
     classifier.close();
   }
+}
+
+// A real close-up leaf fills a good part of the frame and is mostly green,
+// yellow or brown. Sampling a grid inside the box is enough to tell that
+// apart from a wall, a face or a floor.
+bool _looksLikeLeaf(img.Image photo, Rectangle<double> box) {
+  final area =
+      (box.width * box.height) / (photo.width * photo.height);
+  if (area < _minBoxArea) return false;
+
+  final left = box.left.round();
+  final top = box.top.round();
+  final right = min(photo.width, (box.left + box.width).round());
+  final bottom = min(photo.height, (box.top + box.height).round());
+  if (right - left < 2 || bottom - top < 2) return false;
+
+  var plant = 0;
+  var counted = 0;
+  for (var i = 0; i < _samplesPerSide; i++) {
+    for (var j = 0; j < _samplesPerSide; j++) {
+      final x = left + ((right - left - 1) * i / (_samplesPerSide - 1)).round();
+      final y = top + ((bottom - top - 1) * j / (_samplesPerSide - 1)).round();
+      final pixel = photo.getPixel(x, y);
+      final r = pixel.r.toDouble();
+      final g = pixel.g.toDouble();
+      final b = pixel.b.toDouble();
+      final brightness = (r + g + b) / 3;
+      // Near-black and blown-out pixels say nothing about color.
+      if (brightness < 25 || brightness > 245) continue;
+      counted++;
+      // Green and yellowing leaves both have more green than blue; this also
+      // covers a browning margin, and fails on skin, sky, walls and soil.
+      if (g > b + _greenMargin) plant++;
+    }
+  }
+  if (counted == 0) return false;
+  final fraction = plant / counted;
+  debugPrint('[Detection] box area ${(area * 100).toStringAsFixed(1)}%, '
+      'plant pixels ${(fraction * 100).round()}%');
+  return fraction >= _minPlantPixels;
 }
 
 // Letterboxes to the YOLO input size, runs it, and returns boxes in photo pixels.

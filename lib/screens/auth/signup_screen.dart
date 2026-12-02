@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/colors.dart';
+import '../../core/setup_state.dart';
 import '../../core/validators.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/brand_text_field.dart';
@@ -200,6 +201,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
       if (!mounted) return;
 
       if (signedIn) {
+        await SetupState.markDone();
+        if (!mounted) return;
         Navigator.pushAndRemoveUntil(
           context,
           MaterialPageRoute(builder: (_) => const RootTabScreen()),

@@ -7,7 +7,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/colors.dart';
+import '../../core/setup_state.dart';
 import '../../services/auth_service.dart';
+import '../../services/sync_service.dart';
 import '../../widgets/brand_text_field.dart';
 import '../../widgets/brand_wordmark.dart';
 import '../root_tab_screen.dart';
@@ -95,6 +97,9 @@ class _LoginScreenState extends State<LoginScreen> {
       final email = _emailController.text.trim();
       await _auth.signIn(email: email, password: _passwordController.text);
 
+      await SetupState.markDone();
+      // A reinstalled phone gets its history back before Home opens.
+      await const SyncService().restoreIfEmpty();
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('remember_email', _rememberMe);
       if (_rememberMe) {
